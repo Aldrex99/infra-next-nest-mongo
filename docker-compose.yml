@@ -1,0 +1,39 @@
+name: my_app
+
+networks:
+  app_net:
+
+volumes:
+  db_data:
+
+services:
+  web:
+    image: ghcr.io/aldrex99/my_app_front:branch
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - PORT=3000
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks:
+      - app_net
+  api:
+    image: ghcr.io/aldrex99/my_app_back:branch
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - app_net
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
+    volumes:
+      - db_data:/data/db
+    networks:
+      - app_net
